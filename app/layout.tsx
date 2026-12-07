@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import localFont from "next/font/local"
 
 import "./globals.css"
+import { Nav } from "@/components/nav"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 
@@ -28,8 +29,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", geist.variable, tiltWarp.variable)}
     >
-      <body>
-        <ThemeProvider defaultTheme="light" enableSystem={false}>{children}</ThemeProvider>
+      <body className="pb-24 md:pb-0">
+        <ThemeProvider defaultTheme="light" enableSystem={false}>
+          <Nav />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   )

@@ -81,6 +81,9 @@
     --font-sans: var(--font-sans);
     --font-heading: var(--font-sans);
     --font-display: var(--font-display);
+    --shadow-soft: 0 1px 2px oklch(0.3 0.03 150 / 0.04), 0 12px 32px -12px oklch(0.3 0.03 150 / 0.12);
+    --radius-panel: 1.75rem;
+    --radius-panel-inner: 1.375rem;
     --color-sage-50: oklch(0.985 0.008 150);
     --color-sage-100: oklch(0.955 0.016 150);
     --color-sage-200: oklch(0.91 0.016 150);
@@ -165,5 +168,26 @@
     var(--product-2) 16%,
     var(--product-3) 65%,
     var(--product-4) 95%
+  );
+}
+
+@property --mood-1 {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --mood-2 {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+.bg-mood {
+  background-image: radial-gradient(
+    in oklab circle at 80% 20%,
+    var(--mood-1),
+    var(--mood-2) 60%,
+    var(--mood-3) 85%
   );
 }
