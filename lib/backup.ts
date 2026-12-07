@@ -1,7 +1,7 @@
-import { db, type Log, type Product, type Profile, type Sighting } from "@/lib/db"
+import { db, upgradeLog, type Log, type Product, type Profile, type Sighting } from "@/lib/db"
 
 /** Bump when the backup shape changes, and teach importBackup to upgrade the older one. */
-export const BACKUP_VERSION = 1
+export const BACKUP_VERSION = 2
 
 export interface Backup {
   app: "skinquere"
@@ -34,6 +34,8 @@ export async function importBackup(data: unknown) {
   if (backup.version > BACKUP_VERSION) {
     throw new Error("This backup comes from a newer version of the app. Update the app first.")
   }
+
+  if (backup.version < 2) backup.logs?.forEach(upgradeLog)
 
   await db.transaction("rw", [db.profile, db.logs, db.products, db.sightings], async () => {
     await Promise.all([db.profile.clear(), db.logs.clear(), db.products.clear(), db.sightings.clear()])

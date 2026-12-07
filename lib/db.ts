@@ -2,10 +2,11 @@ import Dexie, { type EntityTable } from "dexie"
 
 // Stored values are stable keys; the UI maps them to its own wording.
 export type Level = "none" | "some" | "lots"
-export type Area = "nose" | "outerEyes" | "cheeks" | "other"
+export type Area = "forehead" | "nose" | "outerEyes" | "cheeks" | "chin" | "other"
 export type Sunscreen = "yes" | "no"
 export type Outside = "stayedIn" | "some" | "lots"
 export type Reaction = "stinging" | "itching" | "newPimple" | "flaking" | "puffiness" | "other"
+export type DayEvent = "picked" | "sleptBadly" | "newMedication"
 
 export interface Profile {
   id: "me"
@@ -15,7 +16,12 @@ export interface Profile {
   habits: string[]
 }
 
-/** One entry per day; answers stay null until given, so a half-filled day is still saved. productIds may also hold NO_PRODUCTS or OTHER_PRODUCT. */
+/**
+ * One entry per day; answers stay null until given, so a half-filled day is still saved.
+ * For reactions, events and reactionProductIds (what was applied before stinging or itching),
+ * [] is an explicit "Nothing" or "No". Version 1 saved [] for skipped days too, hence upgradeLog.
+ * productIds may also hold NO_PRODUCTS (or "other" in old entries).
+ */
 export interface Log {
   date: string
   rating: 1 | 2 | 3 | 4 | 5 | null
@@ -25,7 +31,9 @@ export interface Log {
   outside: Outside | null
   sunscreen: Sunscreen | null
   productIds: string[]
-  reactions: Reaction[]
+  reactions: Reaction[] | null
+  events: DayEvent[] | null
+  reactionProductIds: string[] | null
   note?: string
   updatedAt: number
 }
@@ -71,6 +79,14 @@ db.version(1).stores({
   sightings: "id, productId, seenAt",
 })
 
+export function upgradeLog(log: Log) {
+  if (!log.reactions?.length) log.reactions = null
+  log.events ??= null
+  log.reactionProductIds ??= null
+}
+
+db.version(2).upgrade((tx) => tx.table<Log>("logs").toCollection().modify(upgradeLog))
+
 db.on("populate", (tx) => {
   const now = Date.now()
   for (const name of ["Madeca cream", "Sunscreen", "Thermal spray"]) {
@@ -90,4 +106,3 @@ export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 export const NO_PRODUCTS = "none"
-export const OTHER_PRODUCT = "other"

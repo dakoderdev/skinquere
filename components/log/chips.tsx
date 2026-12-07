@@ -12,6 +12,7 @@ export function Chips({
   onValueChange,
   toneOf,
   iconOf,
+  children,
 }: {
   name: string
   options: string[]
@@ -21,6 +22,8 @@ export function Chips({
   toneOf?: (option: string) => number | undefined
   /** SVG path data for an option's icon. */
   iconOf?: (option: string) => string | undefined
+  /** Extra controls that sit after the chips, inside the same panel. */
+  children?: React.ReactNode
 }) {
   return (
     <fieldset className={cn("flex flex-wrap", PANEL)} style={{ gap: GAP }}>
@@ -53,6 +56,7 @@ export function Chips({
           </label>
         )
       })}
+      {children}
     </fieldset>
   )
 }

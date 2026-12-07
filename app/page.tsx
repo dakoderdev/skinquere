@@ -16,7 +16,7 @@ const today = new Date().toLocaleDateString("en-GB", {
 })
 
 export default function Page() {
-  const { log, products, update } = useTodayLog()
+  const { log, products, rednessDays, update, addProduct } = useTodayLog()
   const mood = log?.rating ?? null
   const [scrolled, setScrolled] = useState(false)
 
@@ -61,7 +61,7 @@ export default function Page() {
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-4 p-4 pt-0 md:pt-4">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 pt-0 md:pt-4">
         <div className="flex flex-col gap-3 pb-8">
           <h1 className="font-display text-sage-800 tracking-tighter text-7xl leading-16">
             Welcome, <br className="md:hidden" />David!
@@ -75,7 +75,13 @@ export default function Page() {
             onValueChange={(rating) => update({ rating: rating as Log["rating"] })}
           />
         </div>
-        <CheckIn log={log} products={products} onChange={update} />
+        <CheckIn
+          log={log}
+          products={products}
+          rednessDays={rednessDays}
+          onChange={update}
+          onAddProduct={addProduct}
+        />
       </div>
     </main>
   )
