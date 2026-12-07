@@ -86,7 +86,7 @@ export function CheckIn({
   products: Product[]
   rednessDays: number
   onChange: (patch: Partial<Omit<Log, "date">>) => void
-  onAddProduct: (name: string) => void
+  onAddProduct: (id: string) => void
 }) {
   const dryness = labelOf(LEVELS, log?.dryness ?? null)
   const ids = log?.productIds ?? []

@@ -45,6 +45,7 @@ export interface Product {
   brand?: string
   type?: string
   size?: string
+  image?: string
   ingredients: string[]
   ingredientsSource?: string
   /** False for Claude-bridge imports, so their flags read as "possible". */

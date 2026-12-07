@@ -10,6 +10,13 @@ Open items, mostly set aside from the research on daily skin check-ins. The rese
 - [ ] "Shiny" or oiliness question, for skin types where it says something
 - [ ] Replace the hardcoded name in the greeting and the three starter products
 
+## Products
+
+- [ ] Ingredient flags on cards and in the details (needs the profile)
+- [ ] Add a price sighting from a product's details
+- [ ] Restore a product removed from the list
+- [ ] Barcode scanning on the Check tab
+
 ## Less frequent check-ins
 
 - [ ] Weekly photo and "compared with last week"
@@ -17,7 +24,6 @@ Open items, mostly set aside from the research on daily skin check-ins. The rese
 
 ## Daily log
 
-- [ ] Rename or remove a product (a typo in "Add product" currently stays on the list)
 - [ ] Stress, as one tap
 - [ ] Weather and UV filled in automatically (needs location and an outside service)
 - [ ] Decide whether any 0–10 scales are worth it over the current 3 levels

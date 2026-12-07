@@ -16,7 +16,7 @@ const today = new Date().toLocaleDateString("en-GB", {
 })
 
 export default function Page() {
-  const { log, products, rednessDays, update, addProduct } = useTodayLog()
+  const { log, products, rednessDays, update, tickProduct } = useTodayLog()
   const mood = log?.rating ?? null
   const [scrolled, setScrolled] = useState(false)
 
@@ -80,7 +80,7 @@ export default function Page() {
           products={products}
           rednessDays={rednessDays}
           onChange={update}
-          onAddProduct={addProduct}
+          onAddProduct={tickProduct}
         />
       </div>
     </main>
