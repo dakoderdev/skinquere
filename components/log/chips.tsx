@@ -1,7 +1,7 @@
 "use client"
 
 import { LineIcon } from "@/components/log/line-icon"
-import { FILL_IN, GAP, PANEL, tone } from "@/components/log/styles"
+import { GAP, PANEL, tone } from "@/components/log/styles"
 import { cn } from "@/lib/utils"
 
 /** Multiple choice as wrapping, mood-tinted chips. */
@@ -30,11 +30,12 @@ export function Chips({
         return (
           <label
             key={option}
-            style={{ ...tone(toneOf?.(option)), transition: `color 300ms, ${FILL_IN}` }}
+            style={{ ...tone(toneOf?.(option)), transition: "color 300ms" }}
             className={cn(
-              "flex cursor-pointer items-center gap-2 rounded-panel-inner px-4 py-2.5 text-sm font-medium text-sage-500 has-checked:text-sage-900 has-checked:[&_svg]:text-(color:--ink,var(--neutral-ink)) has-focus-visible:ring-2 has-focus-visible:ring-ring",
-              "has-checked:bg-(--tone,var(--neutral))",
-              "has-checked:shadow-[inset_0_0_10px_3px_oklch(1_0_0/0.75),0_1px_2px_oklch(0.3_0.03_150/0.06),0_10px_24px_-10px_var(--glow,var(--neutral-glow))]"
+              "relative isolate flex cursor-pointer items-center gap-2 rounded-panel-inner px-4 py-2.5 text-sm font-medium text-sage-500 has-checked:text-sage-900 has-checked:[&_svg]:text-(color:--ink,var(--neutral-ink)) has-focus-visible:ring-2 has-focus-visible:ring-ring",
+              // Fill and glow are painted once on ::before; checking only fades its opacity.
+              "before:absolute before:inset-0 before:-z-10 before:rounded-panel-inner before:bg-(--tone,var(--neutral)) before:opacity-0 before:transition-opacity before:delay-150 before:duration-450 before:ease-out has-checked:before:opacity-100",
+              "before:shadow-[inset_0_0_10px_3px_oklch(1_0_0/0.75),0_1px_2px_oklch(0.3_0.03_150/0.06),0_10px_24px_-10px_var(--glow,var(--neutral-glow))]"
             )}
           >
             <input

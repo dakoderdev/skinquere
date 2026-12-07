@@ -37,15 +37,15 @@ export default function Page() {
       {/* Pill padding is subtracted from the wrapper so the logo loads exactly where it used to sit. */}
       <div className="pointer-events-none sticky top-0 z-10 px-1 pt-2 pb-2 md:hidden">
         <div
+          // The glass sits on ::before and only fades, so scrolling never re-runs the blur or shadow.
           className={cn(
-            "pointer-events-auto w-fit origin-top-left rounded-full border px-3 py-2",
-            scrolled
-              ? "border-white/80 bg-white/65 shadow-soft backdrop-blur-md"
-              : "border-transparent bg-transparent shadow-none backdrop-blur-none"
+            "pointer-events-auto relative isolate w-fit origin-top-left px-3 py-2 will-change-transform",
+            "before:absolute before:inset-0 before:-z-10 before:rounded-full before:border before:border-white/80 before:bg-white/65 before:shadow-soft before:backdrop-blur-md before:transition-opacity before:duration-300",
+            scrolled ? "before:opacity-100" : "before:opacity-0"
           )}
           style={{
             transform: scrolled ? "translate(0.5rem, 0.25rem) scale(0.82)" : "none",
-            transition: `transform 400ms ${EASE}, background-color 300ms ease-out, border-color 300ms ease-out, box-shadow 300ms ease-out, backdrop-filter 300ms ease-out`,
+            transition: `transform 400ms ${EASE}`,
           }}
         >
           <div className="font-display text-sage-800 text-3xl sm:text-4xl leading-none tracking-tighter">
