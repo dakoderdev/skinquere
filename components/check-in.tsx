@@ -1,18 +1,27 @@
 "use client"
 
-import { useState } from "react"
-
 import { Chips } from "@/components/log/chips"
 import { Question } from "@/components/log/question"
 import { Segmented } from "@/components/log/segmented"
 import { Switch } from "@/components/ui/switch"
+import type { Area, Level, Log, Product, Reaction, Sunscreen } from "@/lib/db"
 
-const LEVELS = ["None", "A bit", "A lot"]
-const AREAS = ["Nose", "Outer eyes", "Cheeks"]
-const SUNSCREEN = ["Yes", "No", "Stayed in"]
-// Placeholder list until products come from the profile.
-const PRODUCTS = ["Madeca cream", "Sunscreen", "Thermal spray"]
-const REACTIONS = ["Stinging", "Itching", "New pimple"]
+// The log stores the keys; only these labels change if the wording does.
+const LEVELS: Record<Level, string> = { none: "None", some: "A bit", lots: "A lot" }
+const AREAS: Record<Area, string> = { nose: "Nose", outerEyes: "Outer eyes", cheeks: "Cheeks" }
+const SUNSCREEN: Record<Sunscreen, string> = { yes: "Yes", no: "No", stayedIn: "Stayed in" }
+const REACTIONS: Record<Reaction, string> = {
+  stinging: "Stinging",
+  itching: "Itching",
+  newPimple: "New pimple",
+}
+
+const labelOf = <K extends string>(map: Record<K, string>, key: K | null) =>
+  key === null ? null : map[key]
+const keyOf = <K extends string>(map: Record<K, string>, label: string) =>
+  (Object.keys(map) as K[]).find((k) => map[k] === label)!
+const keysOf = <K extends string>(map: Record<K, string>, labels: string[]) =>
+  labels.map((label) => keyOf(map, label))
 
 // Answers borrow the rating's mood hues: calm reads Great green, "a bit" Bad amber, the rest Rough coral.
 const TONES: Record<string, number> = {
@@ -36,32 +45,38 @@ const ICONS: Record<string, string> = {
 }
 const iconOf = (option: string) => ICONS[option]
 
-export function CheckIn() {
-  const [dryness, setDryness] = useState<string | null>(null)
-  const [areas, setAreas] = useState<string[]>([])
-  const [redness, setRedness] = useState<string | null>(null)
-  const [outside, setOutside] = useState(false)
-  const [sunscreen, setSunscreen] = useState<string | null>(null)
-  // TODO: preselect from the last log instead of everything.
-  const [products, setProducts] = useState<string[]>(PRODUCTS)
-  const [reactions, setReactions] = useState<string[]>([])
+export function CheckIn({
+  log,
+  products,
+  onChange,
+}: {
+  log: Log | undefined
+  products: Product[]
+  onChange: (patch: Partial<Omit<Log, "date">>) => void
+}) {
+  const dryness = labelOf(LEVELS, log?.dryness ?? null)
+  const used = products.filter((p) => log?.productIds.includes(p.id)).map((p) => p.name)
+  const reactions = (log?.reactions ?? []).map((r) => REACTIONS[r])
 
   return (
     <>
       <Question title="Any tightness or dryness?">
         <Segmented
           name="Dryness"
-          options={LEVELS}
+          options={Object.values(LEVELS)}
           value={dryness}
-          onValueChange={setDryness}
+          onValueChange={(label) => {
+            const next = keyOf(LEVELS, label)
+            onChange({ dryness: next, ...(next === "none" && { drynessAreas: [] }) })
+          }}
           toneOf={toneOf}
         />
         {dryness && dryness !== "None" && (
           <Chips
             name="Where"
-            options={AREAS}
-            value={areas}
-            onValueChange={setAreas}
+            options={Object.values(AREAS)}
+            value={(log?.drynessAreas ?? []).map((a) => AREAS[a])}
+            onValueChange={(labels) => onChange({ drynessAreas: keysOf(AREAS, labels) })}
             toneOf={() => TONES[dryness]}
           />
         )}
@@ -70,13 +85,16 @@ export function CheckIn() {
       <Question title="Any redness?">
         <Segmented
           name="Redness"
-          options={LEVELS}
-          value={redness}
-          onValueChange={setRedness}
+          options={Object.values(LEVELS)}
+          value={labelOf(LEVELS, log?.redness ?? null)}
+          onValueChange={(label) => onChange({ redness: keyOf(LEVELS, label) })}
           toneOf={toneOf}
         />
         <label className="flex cursor-pointer justify-center items-center gap-3 text-sm font-medium text-sage-600">
-          <Switch checked={outside} onCheckedChange={setOutside} />
+          <Switch
+            checked={log?.outside ?? false}
+            onCheckedChange={(outside) => onChange({ outside })}
+          />
           Spent a lot of time outside
         </label>
       </Question>
@@ -84,24 +102,36 @@ export function CheckIn() {
       <Question title="Sunscreen today?">
         <Segmented
           name="Sunscreen"
-          options={SUNSCREEN}
-          value={sunscreen}
-          onValueChange={setSunscreen}
+          options={Object.values(SUNSCREEN)}
+          value={labelOf(SUNSCREEN, log?.sunscreen ?? null)}
+          onValueChange={(label) => onChange({ sunscreen: keyOf(SUNSCREEN, label) })}
           toneOf={toneOf}
         />
       </Question>
 
       <Question title="What did you use?">
-        <Chips name="Products" options={PRODUCTS} value={products} onValueChange={setProducts} />
+        <Chips
+          name="Products"
+          options={products.map((p) => p.name)}
+          value={used}
+          onValueChange={(names) =>
+            onChange({ productIds: products.filter((p) => names.includes(p.name)).map((p) => p.id) })
+          }
+        />
       </Question>
 
       <Question title="Anything new or reacting?">
         <Chips
           name="Reactions"
-          options={["Nothing", ...REACTIONS]}
+          options={["Nothing", ...Object.values(REACTIONS)]}
           value={reactions.length ? reactions : ["Nothing"]}
           onValueChange={(next) =>
-            setReactions(next.at(-1) === "Nothing" ? [] : next.filter((r) => r !== "Nothing"))
+            onChange({
+              reactions:
+                next.at(-1) === "Nothing"
+                  ? []
+                  : keysOf(REACTIONS, next.filter((r) => r !== "Nothing")),
+            })
           }
           toneOf={toneOf}
           iconOf={iconOf}

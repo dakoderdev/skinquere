@@ -1,9 +1,10 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import localFont from "next/font/local"
 
 import "./globals.css"
 import { Nav } from "@/components/nav"
+import { Pwa } from "@/components/pwa"
 import { cn } from "@/lib/utils";
 
 const tiltWarp = localFont({
@@ -20,6 +21,11 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Skinquere",
+  appleWebApp: { title: "skinquere", capable: true, statusBarStyle: "default" },
+}
+
+export const viewport: Viewport = {
+  themeColor: "#f6fcf7",
 }
 
 export default function RootLayout({
@@ -33,6 +39,7 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", geist.variable, tiltWarp.variable)}
     >
       <body className="pb-24 md:pb-0">
+        <Pwa />
         <Nav />
         {children}
       </body>

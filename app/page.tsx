@@ -6,6 +6,8 @@ import { CheckIn } from "@/components/check-in"
 import { EASE } from "@/components/log/styles"
 import { cn } from "@/lib/utils"
 import { SkinRating, moodColor } from "@/components/skin-rating"
+import { useTodayLog } from "@/hooks/use-today-log"
+import type { Log } from "@/lib/db"
 
 const today = new Date().toLocaleDateString("en-GB", {
   weekday: "long",
@@ -14,7 +16,8 @@ const today = new Date().toLocaleDateString("en-GB", {
 })
 
 export default function Page() {
-  const [mood, setMood] = useState<number | null>(null)
+  const { log, products, update } = useTodayLog()
+  const mood = log?.rating ?? null
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -62,9 +65,12 @@ export default function Page() {
         </div>
         <div className="flex flex-col gap-4">
           <h2 className="text-xl text-sage-700 font-medium">How is your skin feeling today?</h2>
-          <SkinRating value={mood} onValueChange={setMood} />
+          <SkinRating
+            value={mood}
+            onValueChange={(rating) => update({ rating: rating as Log["rating"] })}
+          />
         </div>
-        <CheckIn />
+        <CheckIn log={log} products={products} onChange={update} />
       </div>
     </main>
   )

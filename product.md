@@ -79,9 +79,9 @@ An installable web app (PWA), built in VS Code with Claude Code.
 
 | Layer | Choice |
 | --- | --- |
-| Build | Vite + React + TypeScript |
-| UI | shadcn/ui with custom fonts and colours |
-| PWA | vite-plugin-pwa (manifest, offline) |
-| Storage | On-device (IndexedDB, e.g. Dexie), with export/import backup |
+| Build | Next.js 16 (App Router) + React + TypeScript |
+| UI | shadcn/ui on Base UI, with custom fonts and colours |
+| PWA | `app/manifest.ts` and a hand-written offline service worker (`public/sw.js`) |
+| Storage | On-device IndexedDB via Dexie, with versioned export/import backup |
 | Barcodes | Camera scanning library (e.g. ZXing) |
 | AI | Claude bridge by copy-paste; API only if pasting gets tedious |
