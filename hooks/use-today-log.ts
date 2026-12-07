@@ -15,7 +15,7 @@ async function blankLog(date: string): Promise<Log> {
     dryness: null,
     drynessAreas: [],
     redness: null,
-    outside: false,
+    outside: null,
     sunscreen: null,
     productIds: last ? last.productIds.filter((id) => active.includes(id)) : active,
     reactions: [],

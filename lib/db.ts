@@ -2,9 +2,10 @@ import Dexie, { type EntityTable } from "dexie"
 
 // Stored values are stable keys; the UI maps them to its own wording.
 export type Level = "none" | "some" | "lots"
-export type Area = "nose" | "outerEyes" | "cheeks"
-export type Sunscreen = "yes" | "no" | "stayedIn"
-export type Reaction = "stinging" | "itching" | "newPimple"
+export type Area = "nose" | "outerEyes" | "cheeks" | "other"
+export type Sunscreen = "yes" | "no"
+export type Outside = "stayedIn" | "some" | "lots"
+export type Reaction = "stinging" | "itching" | "newPimple" | "flaking" | "puffiness" | "other"
 
 export interface Profile {
   id: "me"
@@ -14,14 +15,14 @@ export interface Profile {
   habits: string[]
 }
 
-/** One entry per day; answers stay null until given, so a half-filled day is still saved. */
+/** One entry per day; answers stay null until given, so a half-filled day is still saved. productIds may also hold NO_PRODUCTS or OTHER_PRODUCT. */
 export interface Log {
   date: string
   rating: 1 | 2 | 3 | 4 | 5 | null
   dryness: Level | null
   drynessAreas: Area[]
   redness: Level | null
-  outside: boolean
+  outside: Outside | null
   sunscreen: Sunscreen | null
   productIds: string[]
   reactions: Reaction[]
@@ -87,3 +88,6 @@ db.on("populate", (tx) => {
 /** Today's key in local time, not UTC, so a late-night entry lands on the right day. */
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+
+export const NO_PRODUCTS = "none"
+export const OTHER_PRODUCT = "other"
