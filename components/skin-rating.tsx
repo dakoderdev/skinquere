@@ -8,17 +8,38 @@ import { cn } from "@/lib/utils"
 const HEAD = "M16 3.2c7.2-.3 13 5.3 12.8 12.7-.2 7.4-5.6 13-12.9 13S3 23.4 3.2 15.9C3.4 8.6 9 3.5 16 3.2z"
 
 export const MOODS = [
-  { value: 1, label: "Rough", hue: 25, chroma: 0.13 },
-  { value: 2, label: "Bad", hue: 55, chroma: 0.13 },
-  { value: 3, label: "Okay", hue: 90, chroma: 0.12 },
-  { value: 4, label: "Good", hue: 130, chroma: 0.14 },
-  { value: 5, label: "Great", hue: 155, chroma: 0.13 },
+  // shade: degrees the shadow hue shifts toward SHADE_HUE (negative = away), tuned per face.
+  { value: 1, label: "Rough", hue: 25, chroma: 0.13, shade: 30 },
+  { value: 2, label: "Bad", hue: 55, chroma: 0.13, shade: 45 },
+  { value: 3, label: "Okay", hue: 90, chroma: 0.12, shade: 47 },
+  { value: 4, label: "Good", hue: 130, chroma: 0.14, shade: 16 },
+  { value: 5, label: "Great", hue: 155, chroma: 0.13, shade: 90 },
 ]
 
 // Same lightness across hues so no face shouts louder than another.
 export const moodColor = (mood: number, l = 0.78, alpha = 1) => {
   const m = MOODS[mood - 1]
   return `oklch(${l} ${m.chroma} ${m.hue} / ${alpha})`
+}
+
+// Hue-shifted light: shadows lean toward purple (yellow→amber, not green), highlights toward yellow.
+const SHADE_HUE = 300
+const LIGHT_HUE = 90
+// Shortest way round the wheel, capped at |max| degrees; negative max pushes away instead.
+const nudge = (from: number, to: number, max: number) => {
+  const delta = ((to - from + 540) % 360) - 180
+  const limit = Math.abs(max)
+  return from + Math.sign(max) * Math.max(-limit, Math.min(limit, delta))
+}
+
+const shadeColor = (mood: number) => {
+  const m = MOODS[mood - 1]
+  return `oklch(0.75 ${m.chroma * 1.1} ${nudge(m.hue, SHADE_HUE, m.shade)})`
+}
+
+const lightColor = (mood: number) => {
+  const m = MOODS[mood - 1]
+  return `oklch(0.93 ${m.chroma * 0.9} ${nudge(m.hue, LIGHT_HUE, 8)} / 0.9)`
 }
 
 function Face({ mood, className }: { mood: number; className?: string }) {
@@ -36,8 +57,8 @@ function Face({ mood, className }: { mood: number; className?: string }) {
       {/* Flat base with two blurred colour pools on top: a haze, not a lit sphere. */}
       <path d={HEAD} fill={moodColor(mood, 0.84)} />
       <g clipPath={`url(#${id}c)`} filter={`url(#${id}b)`}>
-        <ellipse cx="22" cy="23" rx="10" ry="8" fill={moodColor(mood, 0.76)} />
-        <ellipse cx="11" cy="10" rx="9" ry="7" fill={moodColor(mood, 0.93, 0.9)} />
+        <ellipse cx="22" cy="23" rx="10" ry="8" fill={shadeColor(mood)} />
+        <ellipse cx="11" cy="10" rx="9" ry="7" fill={lightColor(mood)} />
       </g>
       <g
         className="stroke-sage-950"
@@ -134,7 +155,7 @@ export function SkinRating({
                 "size-11 transition-[scale,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
                 selected
                   ? "scale-108"
-                  : "opacity-75 [@media(hover:hover)]:group-hover:scale-104 [@media(hover:hover)]:group-hover:opacity-100"
+                  : "opacity-75 group-hover:scale-104 group-hover:opacity-100"
               )}
             />
             {label}
