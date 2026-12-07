@@ -2,6 +2,7 @@
 
 import { useId } from "react"
 
+import { EASE, GAP, PANEL } from "@/components/log/styles"
 import { cn } from "@/lib/utils"
 
 // Slightly lopsided blob so the faces feel drawn, not stamped.
@@ -101,9 +102,6 @@ function Face({ mood, className }: { mood: number; className?: string }) {
   )
 }
 
-const GAP = "0.25rem"
-const EASE = "cubic-bezier(0.16, 1, 0.3, 1)"
-
 export function SkinRating({
   value,
   onValueChange,
@@ -115,14 +113,14 @@ export function SkinRating({
 
   return (
     <fieldset
-      className="relative grid grid-cols-5 rounded-panel border border-white/80 bg-white/55 p-1.5 shadow-soft backdrop-blur-xl sm:max-w-md dark:border-white/10 dark:bg-card/50"
+      className={cn("relative grid grid-cols-5", PANEL)}
       style={{ gap: GAP }}
     >
       <legend className="sr-only">How is your skin feeling?</legend>
 
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-panel-inner bg-white dark:bg-sage-900"
+        className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-panel-inner bg-white"
         style={{
           width: `calc((100% - 0.75rem - 4 * ${GAP}) / 5)`,
           transform: `translateX(calc(${index} * (100% + ${GAP})))`,
@@ -139,7 +137,7 @@ export function SkinRating({
         return (
           <label
             key={v}
-            className="group relative flex cursor-pointer flex-col items-center gap-1.5 rounded-panel-inner pt-2.5 pb-2 text-xs font-medium tracking-wide text-sage-500 transition-colors has-checked:text-sage-900 has-focus-visible:ring-2 has-focus-visible:ring-ring dark:has-checked:text-sage-50"
+            className="group relative flex cursor-pointer flex-col items-center gap-1.5 rounded-panel-inner pt-2.5 pb-2 text-xs font-medium tracking-wide text-sage-500 transition-colors has-checked:text-sage-900 has-focus-visible:ring-2 has-focus-visible:ring-ring"
           >
             <input
               type="radio"

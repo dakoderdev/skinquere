@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 :root {
     --background: oklch(0.985 0.008 150);
     --foreground: oklch(0.141 0.012 150);
@@ -29,6 +27,10 @@
     --chart-4: oklch(0.511 0.096 186.391);
     --chart-5: oklch(0.437 0.078 188.216);
     --radius: 0.625rem;
+    /* Off-scale accent for answers that are not good or bad. */
+    --neutral: oklch(0.91 0.11 275);
+    --neutral-glow: oklch(0.7 0.11 275 / 0.55);
+    --neutral-ink: oklch(0.4 0.11 275);
     --product-1: #1a4c1f;
     --product-2: #218942;
     --product-3: #7ee190;
@@ -41,40 +43,6 @@
     --sidebar-accent-foreground: oklch(0.21 0.015 150);
     --sidebar-border: oklch(0.92 0.009 150);
     --sidebar-ring: oklch(0.705 0.027 150);
-}
-
-.dark {
-    --background: oklch(0.141 0.012 150);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.21 0.015 150);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.21 0.015 150);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.92 0.009 150);
-    --primary-foreground: oklch(0.21 0.015 150);
-    --secondary: oklch(0.274 0.015 150);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.274 0.015 150);
-    --muted-foreground: oklch(0.705 0.027 150);
-    --accent: oklch(0.274 0.015 150);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.552 0.027 150);
-    --chart-1: oklch(0.855 0.138 181.071);
-    --chart-2: oklch(0.704 0.14 182.503);
-    --chart-3: oklch(0.6 0.118 184.704);
-    --chart-4: oklch(0.511 0.096 186.391);
-    --chart-5: oklch(0.437 0.078 188.216);
-    --sidebar: oklch(0.21 0.015 150);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.274 0.015 150);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.552 0.027 150);
 }
 
 @theme inline {
