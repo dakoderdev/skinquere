@@ -1,10 +1,14 @@
-import { Geist, Geist_Mono, DM_Sans } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
+import localFont from "next/font/local"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 
-const dmSansHeading = DM_Sans({subsets:['latin'],variable:'--font-heading'});
+const tiltWarp = localFont({
+  src: "../fonts/TiltWarp[XROT,YROT].woff2",
+  variable: "--font-display",
+})
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'})
 
@@ -22,10 +26,10 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable, dmSansHeading.variable)}
+      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable, tiltWarp.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider defaultTheme="light" enableSystem={false}>{children}</ThemeProvider>
       </body>
     </html>
   )
