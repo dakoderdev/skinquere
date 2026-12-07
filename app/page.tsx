@@ -29,14 +29,19 @@ export default function Page() {
 
   return (
     <main className="relative mx-auto flex flex-col isolate overflow-x-clip">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-24 -right-24 -z-10 size-[28rem] rounded-full blur-3xl"
-        style={{
-          backgroundColor: mood ? moodColor(mood, 0.88, 0.55) : "oklch(0.9 0.06 150 / 0.35)",
-          transition: "background-color 600ms ease-out",
-        }}
-      />
+      {/* One painted glow per mood, crossfaded by opacity, so a new rating never repaints the blur. */}
+      {([null, 1, 2, 3, 4, 5] as const).map((m) => (
+        <div
+          key={m ?? "none"}
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -right-24 -z-10 size-[28rem] rounded-full blur-3xl will-change-[opacity]"
+          style={{
+            backgroundColor: m ? moodColor(m, 0.88, 0.55) : "oklch(0.9 0.06 150 / 0.35)",
+            opacity: m === mood ? 1 : 0,
+            transition: "opacity 600ms ease-out",
+          }}
+        />
+      ))}
       {/* Pill padding is subtracted from the wrapper so the logo loads exactly where it used to sit. */}
       <div className="pointer-events-none sticky top-0 z-10 px-1 pt-2 pb-2 md:hidden">
         <div

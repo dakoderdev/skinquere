@@ -8,7 +8,7 @@ import { Pwa } from "@/components/pwa"
 import { cn } from "@/lib/utils";
 
 const tiltWarp = localFont({
-  src: "../fonts/TiltWarp[XROT,YROT].woff2",
+  src: "../fonts/TiltWarp.woff2",
   variable: "--font-display",
 })
 
@@ -17,10 +17,13 @@ const geist = Geist({subsets:['latin'],variable:'--font-sans'})
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  // Only the product card uses it, so it loads when needed instead of on every page.
+  preload: false,
 })
 
 export const metadata: Metadata = {
   title: "Skinquere",
+  description: "A quick daily skin check-in: how it feels, what you used, and what reacted.",
   appleWebApp: { title: "skinquere", capable: true, statusBarStyle: "default" },
 }
 
