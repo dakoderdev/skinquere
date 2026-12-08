@@ -62,7 +62,7 @@ const TONES: Record<string, number> = {
 }
 const toneOf = (option: string) => TONES[option]
 
-const ICONS: Record<string, string> = {
+export const ICONS: Record<string, string> = {
   Nothing: "M4 15.5c4.5-4.7 11.5-4.7 16 0",
   Stinging: "M13.5 3 7.5 13h4.5l-1.5 8 6-10.5h-4.5z",
   Itching: "M4 8.5c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0M4 13.5c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0M4 18.5c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0",

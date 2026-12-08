@@ -1,8 +1,8 @@
-# product.md
+# PRODUCT.md
 
 ## Problem
 
-A personal skincare app that keeps what I know about my skin and local skincare in front of me when I buy, use and judge products. The trigger: a lot of money lost on salicylic acid products bought in a sale, for dry, sensitive skin that never needed them.
+A skincare app that keeps what I know about my skin and local skincare in front of me when I buy, use and judge products. The trigger: a lot of money lost on salicylic acid products bought in a sale, for dry, sensitive skin that never needed them. It's mostly for me but I plan on making it open source and more encompasing for others.
 
 The blindspots behind that purchase:
 

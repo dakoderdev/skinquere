@@ -16,6 +16,7 @@ const TABS = [
 
 export function Nav() {
   const pathname = usePathname()
+  if (pathname.startsWith("/setup")) return null
 
   return (
     <nav

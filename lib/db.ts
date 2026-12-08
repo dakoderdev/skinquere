@@ -8,12 +8,38 @@ export type Outside = "stayedIn" | "some" | "lots"
 export type Reaction = "stinging" | "itching" | "newPimple" | "flaking" | "puffiness" | "other"
 export type DayEvent = "picked" | "sleptBadly" | "newMedication"
 
+export type SkinType = "dry" | "oily" | "combination" | "normal" | "notSure"
+export type Sensitivity = "very" | "sometimes" | "rarely"
+export type Concern =
+  | "breakouts" | "pores" | "redness" | "rosacea" | "flaking" | "dullness"
+  | "texture" | "unevenTone" | "darkSpots" | "fineLines" | "eczema"
+export type Active =
+  | "retinoids" | "vitaminC" | "glycolic" | "lactic" | "salicylic" | "benzoyl" | "azelaic" | "niacinamide"
+export type Symptom = "stinging" | "redness" | "breakouts" | "peeling" | "itching"
+
+export interface Caution {
+  ingredient: string
+  origin: "suggested" | "mine"
+  suggestionId?: string
+  reason?: string
+  source?: string
+  activeId?: Active
+  productId?: string
+  symptoms?: Symptom[]
+  happened?: string
+  when?: string
+}
+
 export interface Profile {
   id: "me"
-  skinType?: string
-  concerns: string[]
-  avoid: { ingredient: string; reason: string; source?: string }[]
+  name?: string
+  skinType?: SkinType
+  sensitivity?: Sensitivity
+  concerns: Concern[]
+  tried?: Active[]
+  avoid: Caution[]
   habits: string[]
+  setupAt?: number
 }
 
 /**
@@ -87,20 +113,6 @@ export function upgradeLog(log: Log) {
 }
 
 db.version(2).upgrade((tx) => tx.table<Log>("logs").toCollection().modify(upgradeLog))
-
-db.on("populate", (tx) => {
-  const now = Date.now()
-  for (const name of ["Madeca cream", "Sunscreen", "Thermal spray"]) {
-    tx.table("products").add({
-      id: crypto.randomUUID(),
-      name,
-      ingredients: [],
-      verified: false,
-      archived: false,
-      createdAt: now,
-    } satisfies Product)
-  }
-})
 
 /** Today's key in local time, not UTC, so a late-night entry lands on the right day. */
 export const dayKey = (d = new Date()) =>

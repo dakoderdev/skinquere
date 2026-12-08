@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 
 import { CheckIn } from "@/components/check-in"
 import { EASE } from "@/components/log/styles"
 import { cn } from "@/lib/utils"
 import { SkinRating, moodColor } from "@/components/skin-rating"
+import { useProfile } from "@/hooks/use-profile"
 import { useTodayLog } from "@/hooks/use-today-log"
 import type { Log } from "@/lib/db"
 
@@ -18,6 +20,13 @@ const today = new Date().toLocaleDateString("en-GB", {
 export default function Page() {
   const { log, products, rednessDays, update, tickProduct } = useTodayLog()
   const mood = log?.rating ?? null
+  const profile = useProfile()
+  const router = useRouter()
+  const name = profile?.name
+
+  useEffect(() => {
+    if (profile === null) router.replace("/setup")
+  }, [profile, router])
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -64,7 +73,14 @@ export default function Page() {
       <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 pt-0 md:pt-4">
         <div className="flex flex-col gap-3 pb-8">
           <h1 className="font-display text-sage-800 tracking-tighter text-7xl leading-16">
-            Welcome, <br className="md:hidden" />David!
+            {name ? (
+              <>
+                Welcome, <br className="md:hidden" />
+                {name}!
+              </>
+            ) : (
+              "Welcome!"
+            )}
           </h1>
           <p className="text-sage-600 text-base">{today}</p>
         </div>
