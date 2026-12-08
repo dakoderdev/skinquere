@@ -118,4 +118,9 @@ db.version(2).upgrade((tx) => tx.table<Log>("logs").toCollection().modify(upgrad
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
+export const parseDay = (key: string) => {
+  const [y, m, d] = key.split("-").map(Number)
+  return new Date(y, m - 1, d)
+}
+
 export const NO_PRODUCTS = "none"

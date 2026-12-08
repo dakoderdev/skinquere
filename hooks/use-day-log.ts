@@ -1,10 +1,9 @@
 "use client"
 
-import { useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
 
 import { useProducts } from "@/hooks/use-products"
-import { dayKey, db, NO_PRODUCTS, type Log } from "@/lib/db"
+import { dayKey, db, NO_PRODUCTS, parseDay, type Log } from "@/lib/db"
 
 /** What a day starts as: products carried over from the last entry, or every active one on the first. */
 async function blankLog(date: string): Promise<Log> {
@@ -26,17 +25,15 @@ async function blankLog(date: string): Promise<Log> {
   }
 }
 
-/** Today's entry, saved on every change. `log` is undefined only while the first read is in flight. */
-export function useTodayLog() {
-  const [date] = useState(dayKey)
-
+/** One day's entry, saved on every change. `log` is undefined only while the first read is in flight. */
+export function useDayLog(date: string) {
   const log = useLiveQuery(async () => (await db.logs.get(date)) ?? blankLog(date), [date])
   const products = useProducts() ?? []
 
-  // How many of the last 14 days, today included, were logged with any redness.
+  // How many of the 14 days up to this one, itself included, were logged with any redness.
   const rednessDays = useLiveQuery(
     () => {
-      const from = new Date()
+      const from = parseDay(date)
       from.setDate(from.getDate() - 13)
       return db.logs
         .where("date")
@@ -54,7 +51,7 @@ export function useTodayLog() {
       await db.logs.put({ ...current, ...patch, updatedAt: Date.now() })
     })
 
-  /** Ticks a product for today, for one just added from the log. */
+  /** Ticks a product for this day, for one just added from the log. */
   const tickProduct = (id: string) =>
     db.transaction("rw", db.logs, db.products, async () => {
       const current = (await db.logs.get(date)) ?? (await blankLog(date))

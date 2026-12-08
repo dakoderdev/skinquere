@@ -1,28 +1,47 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
+import { Suspense, useEffect, useState } from "react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { CalendarDays, ChevronLeft } from "lucide-react"
 
-import { CheckIn } from "@/components/check-in"
+import { CheckIn, isComplete } from "@/components/check-in"
 import { EASE } from "@/components/log/styles"
 import { cn } from "@/lib/utils"
 import { SkinRating, moodColor } from "@/components/skin-rating"
+import { buttonVariants } from "@/components/ui/button"
 import { useProfile } from "@/hooks/use-profile"
-import { useTodayLog } from "@/hooks/use-today-log"
-import type { Log } from "@/lib/db"
+import { useDayLog } from "@/hooks/use-day-log"
+import { dayKey, parseDay, type Log } from "@/lib/db"
 
-const today = new Date().toLocaleDateString("en-GB", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-})
+const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 export default function Page() {
-  const { log, products, rednessDays, update, tickProduct } = useTodayLog()
+  return (
+    <Suspense>
+      <LogPage />
+    </Suspense>
+  )
+}
+
+function LogPage() {
+  // ?day= opens an earlier day from the month view; anything else is today.
+  const params = useSearchParams()
+  const [today] = useState(dayKey)
+  const asked = params.get("day")
+  const date = asked && DAY.test(asked) && asked < today ? asked : today
+  const isToday = date === today
+
+  const { log, products, rednessDays, update, tickProduct } = useDayLog(date)
   const mood = log?.rating ?? null
   const profile = useProfile()
   const router = useRouter()
   const name = profile?.name
+
+  const day = parseDay(date)
+  const fullDate = day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })
+  const monthHref = `/month?m=${date.slice(0, 7)}`
+  const monthName = day.toLocaleDateString("en-GB", { month: "long" })
 
   useEffect(() => {
     if (profile === null) router.replace("/setup")
@@ -71,33 +90,64 @@ export default function Page() {
         </div>
       </div>
       <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 pt-0 md:pt-4">
-        <div className="flex flex-col gap-3 pb-8">
-          <h1 className="font-display text-sage-800 tracking-tighter text-7xl leading-16">
-            {name ? (
-              <>
-                Welcome, <br className="md:hidden" />
-                {name}!
-              </>
-            ) : (
-              "Welcome!"
-            )}
-          </h1>
-          <p className="text-sage-600 text-base">{today}</p>
-        </div>
+        {isToday ? (
+          <div className="flex flex-col gap-3 pb-8">
+            <h1 className="font-display text-sage-800 tracking-tighter text-7xl leading-16">
+              {name ? (
+                <>
+                  Welcome, <br className="md:hidden" />
+                  {name}!
+                </>
+              ) : (
+                "Welcome!"
+              )}
+            </h1>
+            <p className="text-sage-600 text-base">{fullDate}</p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4 pb-8">
+            <Link
+              href={monthHref}
+              className="-ml-1 flex w-fit items-center gap-1 rounded-full py-1 pr-2 text-sm font-medium text-sage-600 outline-none transition-colors hover:text-sage-900 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+              {monthName}
+            </Link>
+            <h1 className="font-display text-sage-800 tracking-tighter text-6xl leading-14 text-balance">
+              {fullDate}
+            </h1>
+          </div>
+        )}
         <div className="flex flex-col gap-4">
-          <h2 className="text-xl text-sage-700 font-medium">How is your skin feeling today?</h2>
+          <h2 className="text-xl text-sage-700 font-medium">
+            {isToday ? "How is your skin feeling today?" : "How was your skin that day?"}
+          </h2>
           <SkinRating
             value={mood}
             onValueChange={(rating) => update({ rating: rating as Log["rating"] })}
           />
         </div>
         <CheckIn
+          key={date}
           log={log}
           products={products}
           rednessDays={rednessDays}
           onChange={update}
           onAddProduct={tickProduct}
         />
+        {isComplete(log) && (
+          <Link
+            href={monthHref}
+            className={cn(
+              buttonVariants(),
+              "mt-4 h-14 w-full gap-2.5 rounded-panel text-base shadow-soft sm:max-w-md animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none"
+            )}
+            style={{ animationTimingFunction: EASE }}
+          >
+            <CalendarDays className="size-5" aria-hidden />
+            {isToday ? "See your month" : `Back to ${monthName}`}
+          </Link>
+        )}
       </div>
     </main>
   )

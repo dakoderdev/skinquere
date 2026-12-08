@@ -10,8 +10,8 @@ import { NO_PRODUCTS, type Area, type DayEvent, type Outside, type Level, type L
 import { cn } from "@/lib/utils"
 
 // The log stores the keys; only these labels change if the wording does.
-const LEVELS: Record<Level, string> = { none: "None", some: "A bit", lots: "A lot" }
-const AREAS: Record<Area, string> = {
+export const LEVELS: Record<Level, string> = { none: "None", some: "A bit", lots: "A lot" }
+export const AREAS: Record<Area, string> = {
   forehead: "Forehead",
   nose: "Nose",
   outerEyes: "Outer eyes",
@@ -21,7 +21,7 @@ const AREAS: Record<Area, string> = {
 }
 const OUTSIDE: Record<Outside, string> = { stayedIn: "Stayed in", some: "A bit", lots: "A lot" }
 const SUNSCREEN: Record<Sunscreen, string> = { yes: "Yes", no: "No" }
-const REACTIONS: Record<Reaction, string> = {
+export const REACTIONS: Record<Reaction, string> = {
   stinging: "Stinging",
   itching: "Itching",
   newPimple: "New pimple",
@@ -29,7 +29,7 @@ const REACTIONS: Record<Reaction, string> = {
   puffiness: "Puffiness",
   other: "Other",
 }
-const EVENTS: Record<DayEvent, string> = {
+export const EVENTS: Record<DayEvent, string> = {
   picked: "Picked or touched",
   sleptBadly: "Slept badly",
   newMedication: "New medication",
@@ -75,6 +75,18 @@ export const ICONS: Record<string, string> = {
 }
 const iconOf = (option: string) => ICONS[option]
 
+export const answeredSteps = (log: Log | undefined) => [
+  log?.rating != null,
+  log?.dryness === "none" || (log?.dryness != null && log.drynessAreas.length > 0),
+  log?.redness != null,
+  log?.outside != null,
+  log?.sunscreen != null,
+  true, // Products start ticked from the last entry, so they never hold up the next question.
+  log?.reactions != null,
+]
+
+export const isComplete = (log: Log | undefined) => answeredSteps(log).every(Boolean)
+
 export function CheckIn({
   log,
   products,
@@ -103,15 +115,7 @@ export function CheckIn({
   const culprits = log?.reactionProductIds
 
   // Each question opens once the one before it (rating first, follow-ups included) is fully answered.
-  const answered = [
-    log?.rating != null,
-    log?.dryness === "none" || (log?.dryness != null && log.drynessAreas.length > 0),
-    log?.redness != null,
-    log?.outside != null,
-    log?.sunscreen != null,
-    true, // Products start ticked from the last entry, so they never hold up the next question.
-    log?.reactions != null,
-  ]
+  const answered = answeredSteps(log)
   const reached = [
     log?.rating != null,
     log?.dryness != null,

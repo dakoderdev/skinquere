@@ -43,7 +43,7 @@ const lightColor = (mood: number) => {
   return `oklch(0.93 ${m.chroma * 0.9} ${nudge(m.hue, LIGHT_HUE, 8)} / 0.9)`
 }
 
-function Face({ mood, className }: { mood: number; className?: string }) {
+export function Face({ mood, className }: { mood: number; className?: string }) {
   const id = useId()
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>

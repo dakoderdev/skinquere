@@ -31,7 +31,9 @@ export function Nav() {
       </Link>
       <ul className="mx-auto grid max-w-md grid-cols-4 md:flex md:max-w-none md:justify-center md:gap-1 md:py-2">
         {TABS.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href)
+          // The month view belongs to the log.
+          const active =
+            href === "/" ? pathname === "/" || pathname.startsWith("/month") : pathname.startsWith(href)
           return (
             <li key={href}>
               <Link
